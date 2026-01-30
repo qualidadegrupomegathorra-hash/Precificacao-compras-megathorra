@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Calculadora de Precificação (Compras) — Mega Thorra</title>
+<link href="styles.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="topbar">
+<div class="brand">
+<div class="logo"><img alt="Mega Thorra" src="assets/logo-mega-thorra.png"/></div>
+<div>
+<div class="title">Calculadora de Precificação (Compras)</div>
+<div class="subtitle">Baseada no SIMULADOR do Excel • Entradas, Parâmetros, Lojas e ICMS</div>
+</div>
+</div>
+<div class="actions">
+<button class="btn" id="btnParametros">⚙️ Parâmetros</button>
+<button class="btn" id="btnCadastros">🏪 Cadastros</button>
+<button class="btn primary" id="btnCalcular">Calcular</button>
+</div>
+</div>
+</header>
+<main class="container">
+<section class="card">
+<div class="card-h">
+<h2>Entradas (Base Precificação)</h2>
+<div class="row">
+<label class="file">
+<input accept=".csv" id="csvInput" type="file"/>
+<span>Importar CSV</span>
+</label>
+<button class="btn" id="btnAddLinha">+ Adicionar linha</button>
+<button class="btn" id="btnBaixarCSV">⬇️ Baixar Resultado (CSV)</button>
+<button class="btn" id="btnLimpar">Limpar</button>
+</div>
+</div>
+<div class="hint">
+        Dica: preencha <b>UF Orig</b> e <b>Cód Destino</b>. O sistema busca <b>UF Dest</b> em <b>Lojas</b> e aplica regras de <b>ICMS</b>.
+      </div>
+<div class="table-wrap">
+<table id="tblEntradas">
+<thead>
+<tr>
+<th>SKU/Descrição</th>
+<th>Departamento</th>
+<th class="num">Quantidade</th>
+<th class="num">Preço de Compra (R$)</th>
+<th class="num">Frete 1 (R$)</th>
+<th class="num">Frete 2 (R$)</th>
+<th>UF Orig</th>
+<th class="num">Cód Destino</th>
+<th>Importado (Sim/Não)</th>
+<th>Entrega (Via CD/Direta)</th>
+<th></th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+<section class="card">
+<div class="card-h">
+<h2>Resultado (Precificação)</h2>
+<div class="muted">Campos calculados pelo motor (equivalente ao “SIMULADOR” → “PRECIFICAÇÃO”).</div>
+
+<div class="margem-box">
+  <label class="mini-label" for="inpMargemMin">Margem mínima desejada sobre a venda</label>
+  <div class="mini-row">
+    <input id="inpMargemMin" inputmode="decimal" placeholder="Ex.: 40,46" />
+    <button class="btn" id="btnSugerirMarkup" type="button">Sugerir Markup</button>
+  </div>
+  <div class="mini-help muted">Informe em % (ex.: 40,46) e o sistema calcula o <b>Markup Loja Ideal</b>.</div>
+</div>
+
+</div>
+<div class="table-wrap">
+<table id="tblResultado">
+<thead>
+<tr>
+<th>SKU/Descrição</th>
+<th>Departamento</th>
+<th class="num">Qtd</th>
+<th class="num">Compra</th>
+<th class="num">Encargo</th>
+<th class="num">Custo Total</th>
+<th class="num">Custo Unidade</th>
+<th class="num">Custo/Compra %</th>
+<th class="num">Markup Loja %</th>
+<th class="num">Venda Loja</th>
+<th class="num">Preço Sugerido (UN)</th>
+<th class="num">Lucro</th>
+<th class="num">ROI</th>
+<th class="num">Margem/Venda</th>
+<th class="num">Markup Loja Ideal</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<!-- Resumo da Precificação -->
+<section class="resumo-precificacao" id="resumoPrecificacao">
+  <div class="resumo-grid">
+    <div class="resumo-card">
+      <div class="resumo-label">Compra (R$)</div>
+      <div class="resumo-value" id="resumoCompra">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Encargo (R$)</div>
+      <div class="resumo-value" id="resumoEncargo">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Custo Total (R$)</div>
+      <div class="resumo-value" id="resumoCustoTotal">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Venda Loja (R$)</div>
+      <div class="resumo-value" id="resumoVendaLoja">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Lucro (R$)</div>
+      <div class="resumo-value" id="resumoLucro">-</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<!-- MODAL PARÂMETROS -->
+<dialog class="modal" id="modalParametros">
+<form class="modal-body" method="dialog">
+<div class="modal-h">
+<h3>Parâmetros</h3>
+<div class="row">
+<button class="btn" id="btnRestaurarParametros" type="button">Restaurar padrão</button>
+<button class="btn primary" id="btnSalvarParametros" type="button">Salvar</button>
+<button class="btn" value="close">Fechar</button>
+</div>
+</div>
+<div class="grid2">
+<section class="card mini">
+<h4>Globais</h4>
+<div class="table-wrap">
+<table id="tblParamsGlobais">
+<thead><tr><th>Parâmetro</th><th class="num">Valor</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="hint small">Esses valores vêm da aba <b>PARAMETROS</b> (linhas iniciais).</div>
+</section>
+<section class="card mini">
+<h4>Por Departamento</h4>
+<div class="table-wrap">
+<table id="tblParamsDept">
+<thead>
+<tr>
+<th>Departamento</th>
+<th class="num">MVA (%)</th>
+<th class="num">Markup Loja (%)</th>
+<th class="num">Agregado CD (%)</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="hint small">Esses valores vêm da aba <b>PARAMETROS</b> (tabela por departamento).</div>
+</section>
+</div>
+</form>
+</dialog>
+<!-- MODAL CADASTROS -->
+<dialog class="modal" id="modalCadastros">
+<form class="modal-body" method="dialog">
+<div class="modal-h">
+<h3>Cadastros (Lojas e ICMS)</h3>
+<div class="row">
+<button class="btn" value="close">Fechar</button>
+</div>
+</div>
+<div class="grid2">
+<section class="card mini">
+<h4>Lojas</h4>
+<div class="hint small">Usado para buscar <b>UF Dest</b> pelo <b>Cód Destino</b>.</div>
+<div class="table-wrap">
+<table id="tblLojas">
+<thead><tr><th class="num">Loja</th><th>Razão Social</th><th>Cidade</th><th>UF</th><th>Regime</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+<section class="card mini">
+<h4>ICMS Destacado</h4>
+<div class="hint small">Base de UF → Região e UF → ICMS Interno (destino). A regra de ICMS Inter é calculada como no Excel.</div>
+<div class="table-wrap">
+<table id="tblIcms">
+<thead><tr><th>UF</th><th>Região</th><th class="num">ICMS Interno</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+</div>
+</form>
+</dialog>
+<footer class="footer">
+<div>Versão inicial • Offline • Dados em <code>/data</code> • Parâmetros salvos no navegador (localStorage)</div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

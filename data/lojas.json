@@ -1,0 +1,345 @@
+[
+  {
+    "Loja": 1,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 1"
+  },
+  {
+    "Loja": 2,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 2"
+  },
+  {
+    "Loja": 3,
+    "Cidade": "CASA NOVA",
+    "UF": "BA",
+    "Regime 2025": "Simples Federal - Normal p/ Estado",
+    "RazaoSocial": "MEGA THORRA - LOJA 3"
+  },
+  {
+    "Loja": 4,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 4"
+  },
+  {
+    "Loja": 5,
+    "Cidade": "FEIRA DE SANTANA",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 5"
+  },
+  {
+    "Loja": 6,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 6"
+  },
+  {
+    "Loja": 7,
+    "Cidade": "REMANSO",
+    "UF": "BA",
+    "Regime 2025": "Simples Federal - Normal p/ Estado",
+    "RazaoSocial": "MEGA THORRA - LOJA 7"
+  },
+  {
+    "Loja": 8,
+    "Cidade": "PAULO AFONSO",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 8"
+  },
+  {
+    "Loja": 9,
+    "Cidade": "ARARIPINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 9"
+  },
+  {
+    "Loja": 10,
+    "Cidade": "CAJAZEIRA",
+    "UF": "PB",
+    "Regime 2025": "Simples Federal ",
+    "RazaoSocial": "MEGA THORRA - LOJA 10"
+  },
+  {
+    "Loja": 11,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 11"
+  },
+  {
+    "Loja": 12,
+    "Cidade": "SENHOR DO BONFIM",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 12"
+  },
+  {
+    "Loja": 13,
+    "Cidade": "SALGUEIRO",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 13"
+  },
+  {
+    "Loja": 15,
+    "Cidade": "SENHOR DO BONFIM",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 15"
+  },
+  {
+    "Loja": 16,
+    "Cidade": "SALGUEIRO",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 16"
+  },
+  {
+    "Loja": 17,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 17"
+  },
+  {
+    "Loja": 18,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 18"
+  },
+  {
+    "Loja": 19,
+    "Cidade": "PAULO AFONSO",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 19"
+  },
+  {
+    "Loja": 20,
+    "Cidade": "JUAZEIRO DO NORTE",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 20"
+  },
+  {
+    "Loja": 21,
+    "Cidade": "JACOBINA",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 21"
+  },
+  {
+    "Loja": 22,
+    "Cidade": "IGUATU",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 22"
+  },
+  {
+    "Loja": 23,
+    "Cidade": "JUAZEIRO DO NORTE",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 23"
+  },
+  {
+    "Loja": 24,
+    "Cidade": "SANTA MARIA BV",
+    "UF": "PE",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 24"
+  },
+  {
+    "Loja": 25,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Simples Federal - Normal p/ Estado",
+    "RazaoSocial": "MEGA THORRA - LOJA 25"
+  },
+  {
+    "Loja": 26,
+    "Cidade": "BREJO SANTO",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 26"
+  },
+  {
+    "Loja": 27,
+    "Cidade": "CRATO",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 27"
+  },
+  {
+    "Loja": 28,
+    "Cidade": "OURICURI",
+    "UF": "PE",
+    "Regime 2025": "Simples Federal - Normal p/ Estado",
+    "RazaoSocial": "MEGA THORRA - LOJA 28"
+  },
+  {
+    "Loja": 29,
+    "Cidade": "IRECE",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 29"
+  },
+  {
+    "Loja": 30,
+    "Cidade": "SERRA TALHADA",
+    "UF": "PE",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 30"
+  },
+  {
+    "Loja": 31,
+    "Cidade": "MOSSORO",
+    "UF": "RN",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 31"
+  },
+  {
+    "Loja": 32,
+    "Cidade": "PATOS",
+    "UF": "PB",
+    "Regime 2025": "Simples Federal ",
+    "RazaoSocial": "MEGA THORRA - LOJA 32"
+  },
+  {
+    "Loja": 34,
+    "Cidade": "JOAO PESSOA",
+    "UF": "PB",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 34"
+  },
+  {
+    "Loja": 35,
+    "Cidade": "CRATO",
+    "UF": "CE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 35"
+  },
+  {
+    "Loja": 37,
+    "Cidade": "CASA NOVA",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 37"
+  },
+  {
+    "Loja": 38,
+    "Cidade": "JACOBINA",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 38"
+  },
+  {
+    "Loja": 39,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 39"
+  },
+  {
+    "Loja": 40,
+    "Cidade": "PAULO AFONSO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 40"
+  },
+  {
+    "Loja": 41,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 41"
+  },
+  {
+    "Loja": 42,
+    "Cidade": "ARARIPINA",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 42"
+  },
+  {
+    "Loja": 43,
+    "Cidade": "SENHOR DO BONFIM",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 43"
+  },
+  {
+    "Loja": 44,
+    "Cidade": "CAMPINA GRANDE",
+    "UF": "PB",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 44"
+  },
+  {
+    "Loja": 45,
+    "Cidade": "JOAO PESSOA",
+    "UF": "PB",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 45"
+  },
+  {
+    "Loja": 46,
+    "Cidade": "FEIRA DE SANTANA",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 46"
+  },
+  {
+    "Loja": 47,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 47"
+  },
+  {
+    "Loja": 506,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 506"
+  },
+  {
+    "Loja": 508,
+    "Cidade": "PATOS",
+    "UF": "PB",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 508"
+  },
+  {
+    "Loja": 509,
+    "Cidade": "1267856-27",
+    "UF": "PE",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 509"
+  },
+  {
+    "Loja": 510,
+    "Cidade": "JUAZEIRO",
+    "UF": "BA",
+    "Regime 2025": "Lucro Real",
+    "RazaoSocial": "MEGA THORRA - LOJA 510"
+  },
+  {
+    "Loja": 511,
+    "Cidade": "PETROLINA",
+    "UF": "PE",
+    "Regime 2025": "Simples Nacional",
+    "RazaoSocial": "MEGA THORRA - LOJA 511"
+  }
+]

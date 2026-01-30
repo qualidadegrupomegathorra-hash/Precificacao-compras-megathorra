@@ -1,0 +1,50 @@
+[
+  {
+    "Departamento": "Acessórios",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Moda íntima",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Feminino",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Masculino",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Infantil",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Utilidades",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Cama Mesa e Banho",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  },
+  {
+    "Departamento": "Calçados",
+    "MVA": 0.5,
+    "MarkupLoja": 0.3,
+    "AgregadoCD": 0.05
+  }
+]
