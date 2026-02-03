@@ -456,7 +456,8 @@ function atualizarResumoPrecificacao(){
   const custoEl = document.getElementById("resumoCustoTotal");
   const vendaEl = document.getElementById("resumoVendaLoja");
   const lucroEl = document.getElementById("resumoLucro");
-  if(!compraEl || !encargoEl || !custoEl || !vendaEl || !lucroEl) return;
+  const margemCustoEl = document.getElementById("resumoMargemCustoTotal");
+  if(!compraEl || !encargoEl || !custoEl || !vendaEl || !lucroEl || !margemCustoEl) return;
 
   const tot = (state.resultados||[]).reduce((acc,r)=>{
     acc.compra += Number(r.Compra)||0;
@@ -472,19 +473,20 @@ function atualizarResumoPrecificacao(){
   custoEl.textContent = fmtMoney(tot.custo);
   vendaEl.textContent = fmtMoney(tot.venda);
   lucroEl.textContent = fmtMoney(tot.lucro);
+  const margemCustoTotal = (tot.custo !== 0) ? (tot.lucro / tot.custo) : 0;
+  margemCustoEl.textContent = fmtPct(margemCustoTotal);
 
   lucroEl.className = "resumo-value " + (tot.lucro < 0 ? "negativo" : "");
+  margemCustoEl.className = "resumo-value " + (margemCustoTotal < 0 ? "negativo" : "");
 }
 
 
 function atualizarResumoPrecificacaoIdeal(){
   const vendaEl = document.getElementById("resumoVendaLojaIdeal");
   const lucroEl = document.getElementById("resumoLucroIdeal");
-  const precoEl = document.getElementById("resumoPrecoUnIdeal");
   const margemEl = document.getElementById("resumoMargemVendaIdeal");
-  const roiEl = document.getElementById("resumoRoiIdeal");
   const hintEl = document.getElementById("resumoIdealHint");
-  if(!vendaEl || !lucroEl || !precoEl || !margemEl || !roiEl) return;
+  if(!vendaEl || !lucroEl || !margemEl) return;
 
   const rows = Array.isArray(state.resultados) ? state.resultados : [];
   const tot = rows.reduce((acc,r)=>{
@@ -501,24 +503,18 @@ function atualizarResumoPrecificacaoIdeal(){
   if(!hasIdeal || tot.vendaIdeal === 0){
     vendaEl.textContent = "-";
     lucroEl.textContent = "-";
-    precoEl.textContent = "-";
     margemEl.textContent = "-";
-    roiEl.textContent = "-";
     if (hintEl) hintEl.style.display = "";
     lucroEl.className = "resumo-value";
     return;
   }
 
   const lucroIdeal = tot.vendaIdeal - tot.custo;
-  const precoUnIdeal = (tot.qtd > 0) ? (tot.vendaIdeal / tot.qtd) : 0;
   const margemIdeal = (tot.vendaIdeal !== 0) ? (lucroIdeal / tot.vendaIdeal) : 0;
-  const roiIdeal = (tot.custo !== 0) ? (lucroIdeal / tot.custo) : 0;
 
   vendaEl.textContent = fmtMoney(tot.vendaIdeal);
   lucroEl.textContent = fmtMoney(lucroIdeal);
-  precoEl.textContent = fmtMoney(precoUnIdeal);
   margemEl.textContent = fmtPct(margemIdeal);
-  roiEl.textContent = fmtNum(roiIdeal, 2);
 
   lucroEl.className = "resumo-value " + (lucroIdeal < 0 ? "negativo" : "");
   if (hintEl) hintEl.style.display = "none";
@@ -552,8 +548,7 @@ function atualizarComparativoIdeal(){
   const elDL = document.getElementById("compDeltaLucro");
   const elDLP = document.getElementById("compDeltaLucroPct");
   const elDM = document.getElementById("compDeltaMargemPP");
-  const elDR = document.getElementById("compDeltaRoiPP");
-  if(!elDV || !elDVP || !elDL || !elDLP || !elDM || !elDR) return;
+  if(!elDV || !elDVP || !elDL || !elDLP || !elDM) return;
 
   const rows = Array.isArray(state.resultados) ? state.resultados : [];
   const hasIdeal = rows.some(r => r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined && isFinite(Number(r.VendaLojaIdeal)));
@@ -568,7 +563,7 @@ function atualizarComparativoIdeal(){
   if(!hasIdeal){
     elDV.textContent = "-"; elDVP.textContent = "-";
     elDL.textContent = "-"; elDLP.textContent = "-";
-    elDM.textContent = "-"; elDR.textContent = "-";
+    elDM.textContent = "-";
     return;
   }
 
@@ -582,18 +577,14 @@ function atualizarComparativoIdeal(){
 
   const margemCur = (cur.venda !== 0) ? (cur.lucro / cur.venda) : 0;
   const margemIdeal = (ideal.venda !== 0) ? (ideal.lucro / ideal.venda) : 0;
-  const roiCur = (cur.custo !== 0) ? (cur.lucro / cur.custo) : 0;
-  const roiIdeal = (ideal.custo !== 0) ? (ideal.lucro / ideal.custo) : 0;
 
   const dVenda = ideal.venda - cur.venda;
   const dLucro = ideal.lucro - cur.lucro;
   const dMargemPP = (margemIdeal - margemCur) * 100;
-  const dRoiPP = (roiIdeal - roiCur) * 100;
 
   setDeltaEl(elDV, dVenda, true, false);
   setDeltaEl(elDL, dLucro, true, false);
   setDeltaEl(elDM, dMargemPP, false, true);
-  setDeltaEl(elDR, dRoiPP, false, true);
 
   const dvPct = (cur.venda !== 0) ? (dVenda / cur.venda) : null;
   const dlPct = (cur.lucro !== 0) ? (dLucro / cur.lucro) : null;
@@ -689,6 +680,7 @@ function renderResultados(){
   const tbody = $("#tblResultado tbody");
   tbody.innerHTML = "";
   state.resultados.forEach((r) => {
+    const margemCusto = (toNumber(r.CustoTotal) !== 0) ? (toNumber(r.Lucro) / toNumber(r.CustoTotal)) : 0;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${r.SKU}</td>
@@ -704,6 +696,7 @@ function renderResultados(){
       <td class="num">${fmtMoney(r.PrecoSugeridoUn)}</td>
       <td class="num ${r.Lucro<0?"negativo":""}">${fmtMoney(r.Lucro)}</td>
       <td class="num ${r.ROI<0?"negativo":""}">${fmtNum(r.ROI,2)}</td>
+      <td class="num ${margemCusto<0?"negativo":""}">${fmtPct(margemCusto)}</td>
       <td class="num ${r.MargemVenda<0?"negativo":""}">${fmtPct(r.MargemVenda)}</td>
       <td class="num">${(r.MarkupLojaIdeal===null || r.MarkupLojaIdeal===undefined) ? "-" : fmtPct(r.MarkupLojaIdeal)}</td>
       <td class="num">${(r.VendaLojaIdeal===null || r.VendaLojaIdeal===undefined) ? "-" : fmtMoney(r.VendaLojaIdeal)}</td>
@@ -866,14 +859,15 @@ function parseCSV(text){
 
 function resultadosToCSV(){
   const cols = [
-    "SKU/Descrição","Departamento","Qtd","Compra","Encargo","Custo Total","Custo Unidade","Custo/Compra %","Markup Loja","Venda Loja","Preço Sugerido (UN)","Lucro","ROI","Margem/Venda","Markup Loja Ideal","Venda Loja (Ideal)","Preço UN (Ideal)","UF Orig","UF Dest","ICMS Inter","ICMS Int"
+    "SKU/Descrição","Departamento","Qtd","Compra","Encargo","Custo Total","Custo Unidade","Custo/Compra %","Markup Loja","Venda Loja","Preço Sugerido (UN)","Lucro","ROI","Margem/Custo","Margem/Venda","Markup Loja Ideal","Venda Loja (Ideal)","Preço UN (Ideal)","UF Orig","UF Dest","ICMS Inter","ICMS Int"
   ];
   const lines = [cols.join(";")];
   state.resultados.forEach(r=>{
+    const margemCusto = (toNumber(r.CustoTotal) !== 0) ? (toNumber(r.Lucro) / toNumber(r.CustoTotal)) : 0;
     const row = [
       r.SKU, r.Departamento, r.Qtd,
       r.Compra, r.Encargo, r.CustoTotal, r.CustoUn, r.CustoCompraPct,
-      r.MarkupLoja, r.VendaLoja, r.PrecoSugeridoUn, r.Lucro, r.ROI, r.MargemVenda,
+      r.MarkupLoja, r.VendaLoja, r.PrecoSugeridoUn, r.Lucro, r.ROI, margemCusto, r.MargemVenda,
       (r.MarkupLojaIdeal===null || r.MarkupLojaIdeal===undefined) ? "" : r.MarkupLojaIdeal,
       (r.VendaLojaIdeal===null || r.VendaLojaIdeal===undefined) ? "" : r.VendaLojaIdeal,
       (r.PrecoUnIdeal===null || r.PrecoUnIdeal===undefined) ? "" : r.PrecoUnIdeal,

@@ -96,6 +96,7 @@
 <th class="num">Preço Sugerido (UN)</th>
 <th class="num">Lucro</th>
 <th class="num">ROI</th>
+      <th class="num">Margem/Custo</th>
 <th class="num">Margem/Venda</th>
 <th class="num th-ideal">Markup Loja Ideal</th>
 <th class="num th-ideal">Venda Loja (Ideal)</th>
@@ -130,6 +131,10 @@
       <div class="resumo-label">Lucro (R$)</div>
       <div class="resumo-value" id="resumoLucro">-</div>
     </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Margem (Lucro / Custo)</div>
+      <div class="resumo-value" id="resumoMargemCustoTotal">-</div>
+    </div>
   </div>
 
 <!-- Resumo IDEAL (Margem mínima) -->
@@ -152,16 +157,8 @@
       <div class="resumo-value" id="resumoLucroIdeal">-</div>
     </div>
     <div class="resumo-card">
-      <div class="resumo-label">Preço UN Ideal (médio)</div>
-      <div class="resumo-value" id="resumoPrecoUnIdeal">-</div>
-    </div>
-    <div class="resumo-card">
       <div class="resumo-label">Margem/Venda Ideal</div>
       <div class="resumo-value" id="resumoMargemVendaIdeal">-</div>
-    </div>
-    <div class="resumo-card">
-      <div class="resumo-label">ROI Ideal</div>
-      <div class="resumo-value" id="resumoRoiIdeal">-</div>
     </div>
   </div>
 </section>
@@ -192,11 +189,6 @@
       <div class="resumo-card diff">
         <div class="resumo-label">Δ Margem/Venda (pp)</div>
         <div class="resumo-value" id="compDeltaMargemPP">-</div>
-        <div class="resumo-mini muted">pontos percentuais</div>
-      </div>
-      <div class="resumo-card diff">
-        <div class="resumo-label">Δ ROI (pp)</div>
-        <div class="resumo-value" id="compDeltaRoiPP">-</div>
         <div class="resumo-mini muted">pontos percentuais</div>
       </div>
     </div>
