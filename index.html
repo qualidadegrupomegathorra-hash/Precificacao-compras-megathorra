@@ -28,13 +28,13 @@
 <div class="card-h">
 <h2>Entradas (Base Precificação)</h2>
 <div class="row">
-<label class="file">
+<label class="file" id="btnImportCSV" role="button" tabindex="0">
 <input accept=".csv" id="csvInput" type="file"/>
 <span>Importar CSV</span>
 </label>
-<button class="btn" id="btnAddLinha">+ Adicionar linha</button>
-<button class="btn" id="btnBaixarCSV">⬇️ Baixar Resultado (CSV)</button>
-<button class="btn" id="btnLimpar">Limpar</button>
+<button class="btn" id="btnAddLinha" type="button">+ Adicionar linha</button>
+<button class="btn" id="btnBaixarCSV" type="button">⬇️ Baixar Resultado (CSV)</button>
+<button class="btn" id="btnLimpar" type="button">Limpar</button>
 </div>
 </div>
 <div class="hint">
@@ -61,6 +61,9 @@
 </table>
 </div>
 </section>
+
+
+
 <section class="card">
 <div class="card-h">
 <h2>Resultado (Precificação)</h2>
@@ -94,7 +97,9 @@
 <th class="num">Lucro</th>
 <th class="num">ROI</th>
 <th class="num">Margem/Venda</th>
-<th class="num">Markup Loja Ideal</th>
+<th class="num th-ideal">Markup Loja Ideal</th>
+<th class="num th-ideal">Venda Loja (Ideal)</th>
+<th class="num th-ideal">Preço UN (Ideal)</th>
 </tr>
 </thead>
 <tbody></tbody>
@@ -126,6 +131,119 @@
       <div class="resumo-value" id="resumoLucro">-</div>
     </div>
   </div>
+
+<!-- Resumo IDEAL (Margem mínima) -->
+<section class="resumo-precificacao ideal-precificacao" id="resumoPrecificacaoIdeal">
+  <div class="resumo-head">
+    <div>
+      <h3 class="resumo-title">Resumo Ideal (Margem mínima)</h3>
+      <div class="muted resumo-sub">Calculado a partir do <b>Markup Loja Ideal</b> (colunas IDEAL na tabela).</div>
+    </div>
+    <div class="muted resumo-hint" id="resumoIdealHint">Dica: informe a Margem mínima e clique em <b>Sugerir Markup</b> para preencher os valores IDEAL.</div>
+  </div>
+
+  <div class="resumo-grid resumo-grid-ideal">
+    <div class="resumo-card">
+      <div class="resumo-label">Venda Loja Ideal (R$)</div>
+      <div class="resumo-value" id="resumoVendaLojaIdeal">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Lucro Ideal (R$)</div>
+      <div class="resumo-value" id="resumoLucroIdeal">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Preço UN Ideal (médio)</div>
+      <div class="resumo-value" id="resumoPrecoUnIdeal">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">Margem/Venda Ideal</div>
+      <div class="resumo-value" id="resumoMargemVendaIdeal">-</div>
+    </div>
+    <div class="resumo-card">
+      <div class="resumo-label">ROI Ideal</div>
+      <div class="resumo-value" id="resumoRoiIdeal">-</div>
+    </div>
+  </div>
+</section>
+
+
+  <div class="resumo-divider"></div>
+
+  <!-- Comparativo Atual x Ideal (Total) -->
+  <section class="resumo-precificacao compare-precificacao" id="comparativoPrecificacaoIdeal">
+    <div class="resumo-head">
+      <div>
+        <h3 class="resumo-title">Comparativo Atual x Ideal</h3>
+        <div class="muted resumo-sub">Diferenças no total (Ideal − Atual). Use para decisão rápida.</div>
+      </div>
+    </div>
+
+    <div class="resumo-grid resumo-grid-compare">
+      <div class="resumo-card diff">
+        <div class="resumo-label">Δ Venda Loja (R$)</div>
+        <div class="resumo-value" id="compDeltaVenda">-</div>
+        <div class="resumo-mini" id="compDeltaVendaPct">-</div>
+      </div>
+      <div class="resumo-card diff">
+        <div class="resumo-label">Δ Lucro (R$)</div>
+        <div class="resumo-value" id="compDeltaLucro">-</div>
+        <div class="resumo-mini" id="compDeltaLucroPct">-</div>
+      </div>
+      <div class="resumo-card diff">
+        <div class="resumo-label">Δ Margem/Venda (pp)</div>
+        <div class="resumo-value" id="compDeltaMargemPP">-</div>
+        <div class="resumo-mini muted">pontos percentuais</div>
+      </div>
+      <div class="resumo-card diff">
+        <div class="resumo-label">Δ ROI (pp)</div>
+        <div class="resumo-value" id="compDeltaRoiPP">-</div>
+        <div class="resumo-mini muted">pontos percentuais</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Detalhe por item -->
+  <section class="detalhe-ideal" id="detalheIdeal">
+    <div class="detalhe-head">
+      <div>
+        <h3 class="detalhe-title">Detalhe por item</h3>
+        <div class="muted detalhe-sub">Atual x Ideal por SKU (com filtro e ordenação). Foco em diagnóstico sem poluir.</div>
+      </div>
+
+      <div class="detalhe-controls">
+        <input class="input" id="filtroIdeal" placeholder="Filtrar SKU ou Departamento..." />
+        <select class="input" id="sortIdeal">
+          <option value="deltaLucro_desc">Ordenar: Maior Δ Lucro</option>
+          <option value="roiIdeal_asc">Ordenar: Menor ROI Ideal</option>
+          <option value="roiIdeal_desc">Ordenar: Maior ROI Ideal</option>
+          <option value="vendaIdeal_desc">Ordenar: Maior Venda Ideal</option>
+          <option value="lucroIdeal_desc">Ordenar: Maior Lucro Ideal</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap soft">
+      <table class="tbl" id="tblDetalheIdeal">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Departamento</th>
+            <th class="num">Qtd</th>
+            <th class="num">Custo Total</th>
+            <th class="num">Venda Atual</th>
+            <th class="num">Lucro Atual</th>
+            <th class="num">ROI Atual</th>
+            <th class="num th-ideal">Venda Ideal</th>
+            <th class="num th-ideal">Lucro Ideal</th>
+            <th class="num th-ideal">ROI Ideal</th>
+            <th class="num">Δ Lucro</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
 </section>
 
 </main>

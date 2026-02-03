@@ -19,9 +19,26 @@ function toNumber(v){
   const n = Number(s);
   return isFinite(n) ? n : 0;
 }
+
+
+function calcularFreteConsiderado(entrega, frete1, frete2){
+  const e = String(entrega || "").toLowerCase();
+  const viaCD = e.includes("cd");
+  return (Number(frete1)||0) + (viaCD ? (Number(frete2)||0) : 0);
+}
+
 function fmtMoney(v){
   const n = toNumber(v);
   return n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtBRL(v){
+  const n = toNumber(v);
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function num(v){
+  return toNumber(v);
 }
 function fmtPct(v){
   const n = toNumber(v);
@@ -460,6 +477,214 @@ function atualizarResumoPrecificacao(){
 }
 
 
+function atualizarResumoPrecificacaoIdeal(){
+  const vendaEl = document.getElementById("resumoVendaLojaIdeal");
+  const lucroEl = document.getElementById("resumoLucroIdeal");
+  const precoEl = document.getElementById("resumoPrecoUnIdeal");
+  const margemEl = document.getElementById("resumoMargemVendaIdeal");
+  const roiEl = document.getElementById("resumoRoiIdeal");
+  const hintEl = document.getElementById("resumoIdealHint");
+  if(!vendaEl || !lucroEl || !precoEl || !margemEl || !roiEl) return;
+
+  const rows = Array.isArray(state.resultados) ? state.resultados : [];
+  const tot = rows.reduce((acc,r)=>{
+    const vendaIdeal = (r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined) ? Number(r.VendaLojaIdeal) : 0;
+    const qtd = Number(r.Qtd)||0;
+    acc.vendaIdeal += isFinite(vendaIdeal) ? vendaIdeal : 0;
+    acc.qtd += qtd;
+    acc.custo += Number(r.CustoTotal)||0;
+    return acc;
+  }, {vendaIdeal:0,qtd:0,custo:0});
+
+  const hasIdeal = rows.some(r => r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined && isFinite(Number(r.VendaLojaIdeal)));
+
+  if(!hasIdeal || tot.vendaIdeal === 0){
+    vendaEl.textContent = "-";
+    lucroEl.textContent = "-";
+    precoEl.textContent = "-";
+    margemEl.textContent = "-";
+    roiEl.textContent = "-";
+    if (hintEl) hintEl.style.display = "";
+    lucroEl.className = "resumo-value";
+    return;
+  }
+
+  const lucroIdeal = tot.vendaIdeal - tot.custo;
+  const precoUnIdeal = (tot.qtd > 0) ? (tot.vendaIdeal / tot.qtd) : 0;
+  const margemIdeal = (tot.vendaIdeal !== 0) ? (lucroIdeal / tot.vendaIdeal) : 0;
+  const roiIdeal = (tot.custo !== 0) ? (lucroIdeal / tot.custo) : 0;
+
+  vendaEl.textContent = fmtMoney(tot.vendaIdeal);
+  lucroEl.textContent = fmtMoney(lucroIdeal);
+  precoEl.textContent = fmtMoney(precoUnIdeal);
+  margemEl.textContent = fmtPct(margemIdeal);
+  roiEl.textContent = fmtNum(roiIdeal, 2);
+
+  lucroEl.className = "resumo-value " + (lucroIdeal < 0 ? "negativo" : "");
+  if (hintEl) hintEl.style.display = "none";
+}
+
+
+
+
+function fmtPP(v){
+  if(v===null || v===undefined || !isFinite(Number(v))) return "-";
+  const n = Number(v);
+  const s = (n>=0?"+":"") + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return s;
+}
+
+function setDeltaEl(el, value, isMoney=false, isPP=false){
+  if(!el) return;
+  if(value===null || value===undefined || !isFinite(Number(value))){
+    el.textContent = "-";
+    el.className = "resumo-value";
+    return;
+  }
+  const n = Number(value);
+  el.textContent = isMoney ? fmtMoney(n) : (isPP ? fmtPP(n) : fmtNum(n,2));
+  el.className = "resumo-value " + (n < 0 ? "negativo" : "");
+}
+
+function atualizarComparativoIdeal(){
+  const elDV = document.getElementById("compDeltaVenda");
+  const elDVP = document.getElementById("compDeltaVendaPct");
+  const elDL = document.getElementById("compDeltaLucro");
+  const elDLP = document.getElementById("compDeltaLucroPct");
+  const elDM = document.getElementById("compDeltaMargemPP");
+  const elDR = document.getElementById("compDeltaRoiPP");
+  if(!elDV || !elDVP || !elDL || !elDLP || !elDM || !elDR) return;
+
+  const rows = Array.isArray(state.resultados) ? state.resultados : [];
+  const hasIdeal = rows.some(r => r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined && isFinite(Number(r.VendaLojaIdeal)));
+
+  const cur = rows.reduce((acc,r)=>{
+    acc.venda += Number(r.VendaLoja)||0;
+    acc.lucro += Number(r.Lucro)||0;
+    acc.custo += Number(r.CustoTotal)||0;
+    return acc;
+  }, {venda:0,lucro:0,custo:0});
+
+  if(!hasIdeal){
+    elDV.textContent = "-"; elDVP.textContent = "-";
+    elDL.textContent = "-"; elDLP.textContent = "-";
+    elDM.textContent = "-"; elDR.textContent = "-";
+    return;
+  }
+
+  const ideal = rows.reduce((acc,r)=>{
+    const vendaIdeal = (r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined) ? Number(r.VendaLojaIdeal) : 0;
+    acc.venda += isFinite(vendaIdeal) ? vendaIdeal : 0;
+    acc.custo += Number(r.CustoTotal)||0;
+    return acc;
+  }, {venda:0,custo:0});
+  ideal.lucro = ideal.venda - ideal.custo;
+
+  const margemCur = (cur.venda !== 0) ? (cur.lucro / cur.venda) : 0;
+  const margemIdeal = (ideal.venda !== 0) ? (ideal.lucro / ideal.venda) : 0;
+  const roiCur = (cur.custo !== 0) ? (cur.lucro / cur.custo) : 0;
+  const roiIdeal = (ideal.custo !== 0) ? (ideal.lucro / ideal.custo) : 0;
+
+  const dVenda = ideal.venda - cur.venda;
+  const dLucro = ideal.lucro - cur.lucro;
+  const dMargemPP = (margemIdeal - margemCur) * 100;
+  const dRoiPP = (roiIdeal - roiCur) * 100;
+
+  setDeltaEl(elDV, dVenda, true, false);
+  setDeltaEl(elDL, dLucro, true, false);
+  setDeltaEl(elDM, dMargemPP, false, true);
+  setDeltaEl(elDR, dRoiPP, false, true);
+
+  const dvPct = (cur.venda !== 0) ? (dVenda / cur.venda) : null;
+  const dlPct = (cur.lucro !== 0) ? (dLucro / cur.lucro) : null;
+
+  elDVP.textContent = (dvPct===null) ? "-" : ((dvPct>=0?"+":"") + (dvPct*100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "% vs atual");
+  elDLP.textContent = (dlPct===null) ? "-" : ((dlPct>=0?"+":"") + (dlPct*100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "% vs atual");
+  elDVP.className = "resumo-mini " + (dVenda<0 ? "negativo" : "");
+  elDLP.className = "resumo-mini " + (dLucro<0 ? "negativo" : "");
+}
+
+function getDetalheIdealRows(){
+  const rows = Array.isArray(state.resultados) ? state.resultados : [];
+  const hasIdeal = rows.some(r => r && r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined && isFinite(Number(r.VendaLojaIdeal)));
+  if(!hasIdeal) return [];
+  return rows.map(r=>{
+    const custo = Number(r.CustoTotal)||0;
+    const vendaAtual = Number(r.VendaLoja)||0;
+    const lucroAtual = Number(r.Lucro)||0;
+    const roiAtual = (custo!==0) ? (lucroAtual/custo) : 0;
+
+    const vendaIdeal = Number(r.VendaLojaIdeal);
+    const lucroIdeal = (isFinite(vendaIdeal) ? vendaIdeal : 0) - custo;
+    const roiIdeal = (custo!==0) ? (lucroIdeal/custo) : 0;
+
+    return {
+      SKU: r.SKU,
+      Departamento: r.Departamento,
+      Qtd: Number(r.Qtd)||0,
+      CustoTotal: custo,
+      VendaAtual: vendaAtual,
+      LucroAtual: lucroAtual,
+      ROIAtual: roiAtual,
+      VendaIdeal: isFinite(vendaIdeal) ? vendaIdeal : 0,
+      LucroIdeal: lucroIdeal,
+      ROIIdeal: roiIdeal,
+      DeltaLucro: lucroIdeal - lucroAtual
+    };
+  });
+}
+
+function renderDetalheIdeal(){
+  const tbl = document.getElementById("tblDetalheIdeal");
+  if(!tbl) return;
+  const tbody = tbl.querySelector("tbody");
+  if(!tbody) return;
+
+  const filtroEl = document.getElementById("filtroIdeal");
+  const sortEl = document.getElementById("sortIdeal");
+
+  let rows = getDetalheIdealRows();
+  const q = String((filtroEl && filtroEl.value) ? filtroEl.value : "").trim().toLowerCase();
+  if(q){
+    rows = rows.filter(r => String(r.SKU||"").toLowerCase().includes(q) || String(r.Departamento||"").toLowerCase().includes(q));
+  }
+
+  const sortKey = sortEl ? String(sortEl.value||"") : "deltaLucro_desc";
+  const cmpNum = (a,b, key, dir=1)=> ( (Number(a[key])||0) - (Number(b[key])||0) ) * dir;
+
+  switch(sortKey){
+    case "roiIdeal_asc": rows.sort((a,b)=>cmpNum(a,b,"ROIIdeal", 1)); break;
+    case "roiIdeal_desc": rows.sort((a,b)=>cmpNum(a,b,"ROIIdeal", -1)); break;
+    case "vendaIdeal_desc": rows.sort((a,b)=>cmpNum(a,b,"VendaIdeal", -1)); break;
+    case "lucroIdeal_desc": rows.sort((a,b)=>cmpNum(a,b,"LucroIdeal", -1)); break;
+    case "deltaLucro_desc":
+    default: rows.sort((a,b)=>cmpNum(a,b,"DeltaLucro", -1)); break;
+  }
+
+  if(rows.length === 0){
+    tbody.innerHTML = `<tr><td colspan="11" class="muted" style="padding:12px;">Sem dados IDEAL para exibir (preencha a Margem mínima e clique em <b>Sugerir Markup</b>).</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r=>`
+    <tr>
+      <td>${r.SKU||""}</td>
+      <td>${r.Departamento||""}</td>
+      <td class="num">${fmtNum(r.Qtd,0)}</td>
+      <td class="num">${fmtMoney(r.CustoTotal)}</td>
+      <td class="num">${fmtMoney(r.VendaAtual)}</td>
+      <td class="num ${r.LucroAtual<0?"negativo":""}">${fmtMoney(r.LucroAtual)}</td>
+      <td class="num ${r.ROIAtual<0?"negativo":""}">${fmtNum(r.ROIAtual,2)}</td>
+      <td class="num">${fmtMoney(r.VendaIdeal)}</td>
+      <td class="num ${r.LucroIdeal<0?"negativo":""}">${fmtMoney(r.LucroIdeal)}</td>
+      <td class="num ${r.ROIIdeal<0?"negativo":""}">${fmtNum(r.ROIIdeal,2)}</td>
+      <td class="num ${r.DeltaLucro<0?"negativo":""}">${fmtMoney(r.DeltaLucro)}</td>
+    </tr>
+  `).join("");
+}
+
+
+
 function renderResultados(){
   const tbody = $("#tblResultado tbody");
   tbody.innerHTML = "";
@@ -480,11 +705,20 @@ function renderResultados(){
       <td class="num ${r.Lucro<0?"negativo":""}">${fmtMoney(r.Lucro)}</td>
       <td class="num ${r.ROI<0?"negativo":""}">${fmtNum(r.ROI,2)}</td>
       <td class="num ${r.MargemVenda<0?"negativo":""}">${fmtPct(r.MargemVenda)}</td>
-      <td class="num">${(r.MarkupLojaIdeal===null || r.MarkupLojaIdeal===undefined) ? "-" : fmtPct(r.MarkupLojaIdeal,2)}</td>
+      <td class="num">${(r.MarkupLojaIdeal===null || r.MarkupLojaIdeal===undefined) ? "-" : fmtPct(r.MarkupLojaIdeal)}</td>
+      <td class="num">${(r.VendaLojaIdeal===null || r.VendaLojaIdeal===undefined) ? "-" : fmtMoney(r.VendaLojaIdeal)}</td>
+      <td class="num">${(r.PrecoUnIdeal===null || r.PrecoUnIdeal===undefined) ? "-" : fmtMoney(r.PrecoUnIdeal)}</td>
 `;
     tbody.appendChild(tr);
   });
   atualizarResumoPrecificacao();
+  atualizarResumoPrecificacaoIdeal();
+  atualizarComparativoIdeal();
+  renderDetalheIdeal();
+  // Margem desejada informada pelo usuário (em %) no input do topo.
+  // Mantém a mesma regra de parsing usada no botão "Sugerir Markup".
+  const metaPct = parsePctInput(document.getElementById('inpMargemMin')?.value);
+  renderDashboard(state.resultados, metaPct);
 }
 
 
@@ -632,7 +866,7 @@ function parseCSV(text){
 
 function resultadosToCSV(){
   const cols = [
-    "SKU/Descrição","Departamento","Qtd","Compra","Encargo","Custo Total","Custo Unidade","Custo/Compra %","Markup Loja","Venda Loja","Preço Sugerido (UN)","Lucro","ROI","Margem/Venda","Markup Loja Ideal","UF Orig","UF Dest","ICMS Inter","ICMS Int"
+    "SKU/Descrição","Departamento","Qtd","Compra","Encargo","Custo Total","Custo Unidade","Custo/Compra %","Markup Loja","Venda Loja","Preço Sugerido (UN)","Lucro","ROI","Margem/Venda","Markup Loja Ideal","Venda Loja (Ideal)","Preço UN (Ideal)","UF Orig","UF Dest","ICMS Inter","ICMS Int"
   ];
   const lines = [cols.join(";")];
   state.resultados.forEach(r=>{
@@ -641,6 +875,8 @@ function resultadosToCSV(){
       r.Compra, r.Encargo, r.CustoTotal, r.CustoUn, r.CustoCompraPct,
       r.MarkupLoja, r.VendaLoja, r.PrecoSugeridoUn, r.Lucro, r.ROI, r.MargemVenda,
       (r.MarkupLojaIdeal===null || r.MarkupLojaIdeal===undefined) ? "" : r.MarkupLojaIdeal,
+      (r.VendaLojaIdeal===null || r.VendaLojaIdeal===undefined) ? "" : r.VendaLojaIdeal,
+      (r.PrecoUnIdeal===null || r.PrecoUnIdeal===undefined) ? "" : r.PrecoUnIdeal,
       r.UFOrig, r.UFDest, r.ICMSInter, r.ICMSInt
     ].map(v => (typeof v === "number") ? String(v).replace(".", ",") : String(v).replaceAll(";", ","));
     lines.push(row.join(";"));
@@ -695,8 +931,17 @@ renderCadastros();
           res.MarkupLojaIdeal = (compra > 0 && margemMin < 1)
             ? (((toNumber(res.CustoTotal) / compra) / (1 - margemMin)) - 1)
             : null;
+          res.VendaLojaIdeal = (res.MarkupLojaIdeal !== null && compra > 0)
+            ? (compra * (1 + Number(res.MarkupLojaIdeal)))
+            : null;
+          const qtd = toNumber(entryBase.Quantidade);
+          res.PrecoUnIdeal = (res.VendaLojaIdeal !== null && qtd > 0)
+            ? (Number(res.VendaLojaIdeal) / qtd)
+            : null;
         } else {
           res.MarkupLojaIdeal = null;
+          res.VendaLojaIdeal = null;
+          res.PrecoUnIdeal = null;
         }
         return res;
       });
@@ -770,3 +1015,381 @@ function classeNegativo(valor){
 }
 
 
+
+function aplicarRegrasFreteUI(){
+  try{
+    const linhas = document.querySelectorAll("[data-entry-row]");
+    linhas.forEach(linha=>{
+      const selEntrega = linha.querySelector("select[name='Entrega'], select[data-field='Entrega'], select[id*='Entrega']");
+      const inpFrete2 = linha.querySelector("input[name='Frete2'], input[data-field='Frete2'], input[id*='Frete2']");
+      if(!selEntrega || !inpFrete2) return;
+      const direta = String(selEntrega.value||"").toLowerCase().includes("direta");
+      if(direta){
+        inpFrete2.value = "";
+        inpFrete2.disabled = true;
+        inpFrete2.classList.add("disabled-field");
+        inpFrete2.placeholder = "N/A (Direta)";
+      }else{
+        inpFrete2.disabled = false;
+        inpFrete2.classList.remove("disabled-field");
+        if(inpFrete2.placeholder === "N/A (Direta)") inpFrete2.placeholder = "";
+      }
+    });
+  }catch(e){}
+}
+document.addEventListener('change', (e)=>{
+  const t = e.target;
+  if(!t) return;
+  const isEntrega = (t.matches && (t.matches("select[name='Entrega']") || t.matches("select[data-field='Entrega']") || String(t.id||"").includes("Entrega")));
+  if(isEntrega) aplicarRegrasFreteUI();
+});
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  aplicarRegrasFreteUI();
+  const f = document.getElementById('filtroIdeal');
+  const s = document.getElementById('sortIdeal');
+  if(f) f.addEventListener('input', ()=>renderDetalheIdeal());
+  if(s) s.addEventListener('change', ()=>renderDetalheIdeal());
+});
+
+
+/** === Dashboard (tomada de decisão) === **/
+// linhasCalc: linhas já calculadas (resultado). Se não for informado, usa state.resultados.
+// margemMetaPct: meta (em %), opcional (ex.: 40)
+
+
+function renderDashboard(resultados, metaPct){
+  const dashRoot = document.getElementById('dashDecisao');
+  if (!dashRoot) return;
+
+  const has = Array.isArray(resultados) && resultados.length > 0;
+
+  const compra = has ? resultados.reduce((s,r)=>s + num(r.compra), 0) : 0;
+  const encargo = has ? resultados.reduce((s,r)=>s + num(r.encargo), 0) : 0;
+  const custo_total = has ? resultados.reduce((s,r)=>s + num(r.custo_total), 0) : 0;
+  const venda_atual = has ? resultados.reduce((s,r)=>s + num(r.venda_loja), 0) : 0;
+  const lucro_atual = has ? resultados.reduce((s,r)=>s + num(r.lucro), 0) : 0;
+
+  const venda_ideal = has ? resultados.reduce((s,r)=>s + num(r.venda_loja_ideal), 0) : 0;
+  const lucro_ideal = has ? resultados.reduce((s,r)=>s + num(r.lucro_ideal), 0) : 0;
+
+  const gap_venda = venda_ideal - venda_atual;
+  const gap_lucro = lucro_ideal - lucro_atual;
+
+  // Encargos (decomposição aproximada)
+  const margemCDPct = num((state.params && state.params.globals && state.params.globals.MARGEM_CD) ? state.params.globals.MARGEM_CD : 0) / 100;
+
+  let frete_total = 0;
+  let margem_cd_total = 0;
+
+  if (has){
+    for (const r of resultados){
+      const dbg = r._debug || {};
+      const frete = num(dbg.freteTotal);
+      frete_total += frete;
+
+      // regra prática: margem CD só faz sentido quando a entrega é Via CD
+      const entrega = String(dbg.entrega || '').toLowerCase();
+      if (entrega.includes('cd')){
+        // base aproximada para margem do CD: compra + fretes
+        const base = num(r.compra) + frete;
+        margem_cd_total += Math.max(0, base * margemCDPct);
+      }
+    }
+  }
+
+  let tributos_total = Math.max(0, encargo - frete_total - margem_cd_total);
+
+  // helpers
+  const setVal = (id, v, fmtFn, negClass=false)=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!has){
+      el.textContent = '–';
+      el.classList.remove('neg');
+      return;
+    }
+    el.textContent = fmtFn(v);
+    if (negClass){
+      el.classList.toggle('neg', v < 0);
+    }
+  };
+
+  // KPIs
+  // KPIs do dashboard (IDs definidos no index.html)
+  setVal('kpi_compra', compra, fmtBRL);
+  setVal('kpi_encargo', encargo, fmtBRL);
+  setVal('kpi_custo_total', custo_total, fmtBRL);
+  setVal('kpi_venda_atual', venda_atual, fmtBRL);
+  setVal('kpi_lucro_atual', lucro_atual, fmtBRL, true);
+
+  setVal('kpi_venda_ideal', venda_ideal, fmtBRL);
+  setVal('kpi_lucro_ideal', lucro_ideal, fmtBRL, true);
+  setVal('kpi_gap_venda', gap_venda, fmtBRL, true);
+  setVal('kpi_gap_lucro', gap_lucro, fmtBRL, true);
+
+  // Gráficos
+  drawCompareBars('chartCompareVenda', ['Venda Atual', 'Venda Ideal'], [venda_atual, venda_ideal], fmtBRL);
+  drawCompareBars('chartCompareLucro', ['Lucro Atual', 'Lucro Ideal'], [lucro_atual, lucro_ideal], fmtBRL);
+
+  const pieData = [
+    { label: 'Frete', value: frete_total, color: '#2563eb' },
+    { label: 'Tributos', value: tributos_total, color: '#f59e0b' },
+    { label: 'Margem CD', value: margem_cd_total, color: '#7c3aed' },
+  ].filter(x => x.value > 0.00001);
+
+  drawDonut('chartEncargosPie', pieData);
+  renderLegend('legendEncargos', pieData, encargo);
+}
+
+function renderLegend(containerId, items, total){
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!items || items.length===0 || total<=0){
+    box.innerHTML = '<span class="muted">Sem dados de encargos.</span>';
+    return;
+  }
+
+  const html = items.map(it => {
+    const pct = (it.value / total) * 100;
+    return `
+      <div class="legend-item">
+        <span class="swatch" style="background:${it.color}"></span>
+        <span class="legend-label">${it.label}</span>
+        <span class="legend-val">${fmtBRL(it.value)} • ${pct.toFixed(2).replace('.',',')}%</span>
+      </div>`;
+  }).join('');
+
+  box.innerHTML = html;
+}
+
+function drawCompareBars(canvasId, labels, values, fmtFn){
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth * devicePixelRatio;
+  const h = canvas.height = 240 * devicePixelRatio;
+
+  ctx.clearRect(0,0,w,h);
+
+  const padL = 22 * devicePixelRatio;
+  const padR = 22 * devicePixelRatio;
+  const padT = 18 * devicePixelRatio;
+  const padB = 38 * devicePixelRatio;
+
+  const maxV = Math.max(1, ...values.map(v => Math.abs(v)));
+  const innerW = w - padL - padR;
+  const innerH = h - padT - padB;
+
+  // baseline
+  const baseY = padT + innerH;
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.lineWidth = 1 * devicePixelRatio;
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(padL + innerW, baseY);
+  ctx.stroke();
+
+  const barW = innerW / (values.length*2);
+  const gap = barW;
+
+  const colors = ['#0f172a', '#14532d'];
+
+  ctx.font = `${12*devicePixelRatio}px system-ui, -apple-system, Segoe UI, Roboto`;
+  ctx.fillStyle = '#0f172a';
+
+  values.forEach((v,i) => {
+    const x = padL + gap/2 + i*(barW+gap);
+    const barH = Math.round((Math.abs(v) / maxV) * innerH);
+    const y = baseY - barH;
+
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(x, y, barW, barH);
+
+    // value
+    ctx.fillStyle = '#0f172a';
+    const valTxt = fmtFn(v);
+    ctx.fillText(valTxt, x, y - 6*devicePixelRatio);
+
+    // label
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(labels[i] || '', x, baseY + 18*devicePixelRatio);
+  });
+}
+
+function drawDonut(canvasId, items){
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth * devicePixelRatio;
+  const h = canvas.height = 260 * devicePixelRatio;
+  ctx.clearRect(0,0,w,h);
+
+  if (!items || items.length===0){
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = `${13*devicePixelRatio}px system-ui, -apple-system, Segoe UI, Roboto`;
+    ctx.fillText('Sem dados', 12*devicePixelRatio, 24*devicePixelRatio);
+    return;
+  }
+
+  const total = items.reduce((s,x)=>s+x.value,0);
+  const cx = w/2;
+  const cy = h/2;
+  const r = Math.min(w,h)*0.34;
+  const inner = r*0.62;
+
+  let ang = -Math.PI/2;
+  for (const it of items){
+    const slice = (it.value/total) * Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, ang, ang+slice);
+    ctx.closePath();
+    ctx.fillStyle = it.color;
+    ctx.fill();
+    ang += slice;
+  }
+
+  // hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, inner, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // center label
+  ctx.fillStyle = '#0f172a';
+  ctx.font = `${14*devicePixelRatio}px system-ui, -apple-system, Segoe UI, Roboto`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Encargos', cx, cy - 4*devicePixelRatio);
+  ctx.fillStyle = '#64748b';
+  ctx.font = `${12*devicePixelRatio}px system-ui, -apple-system, Segoe UI, Roboto`;
+  ctx.fillText(fmtBRL(total), cx, cy + 16*devicePixelRatio);
+  ctx.textAlign = 'start';
+}
+
+
+
+function clearCanvas(ctx, w, h){
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,w,h);
+}
+
+function desenharGraficoGapPreco(linhas){
+  const canvas = document.getElementById("chartGapPreco");
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  clearCanvas(ctx, W, H);
+
+  const items = linhas
+    .filter(r => r.VendaLojaIdeal !== null && r.VendaLojaIdeal !== undefined)
+    .map(r => ({
+      label: String(r.SKU || "").slice(0,10),
+      gap: toNumber(r.VendaLojaIdeal) - toNumber(r.VendaLoja)
+    }))
+    .sort((a,b)=> Math.abs(b.gap) - Math.abs(a.gap))
+    .slice(0, 10);
+
+  if(items.length === 0){
+    ctx.fillStyle = "#64748b";
+    ctx.font = "12px sans-serif";
+    ctx.fillText("Dica: informe a Margem mínima e clique em 'Sugerir Markup' para ver o Ideal.", 14, 24);
+    return;
+  }
+
+  const padL = 60, padR = 18, padT = 14, padB = 34;
+  const maxGap = Math.max(...items.map(i=>Math.abs(i.gap))) || 1;
+  const barW = (W - padL - padR) / items.length;
+
+  // eixo zero
+  const y0 = padT + (H - padT - padB)/2;
+  ctx.strokeStyle = "#e6e8ef";
+  ctx.beginPath();
+  ctx.moveTo(padL, y0);
+  ctx.lineTo(W-padR, y0);
+  ctx.stroke();
+
+  // barras
+  items.forEach((it, idx)=>{
+    const x = padL + idx*barW + 6;
+    const h = (Math.abs(it.gap)/maxGap) * (H - padT - padB)/2;
+    const y = it.gap >= 0 ? (y0 - h) : y0;
+    ctx.fillStyle = it.gap >= 0 ? "#0f172a" : "#c62828";
+    ctx.fillRect(x, y, barW-12, h);
+
+    // labels
+    ctx.fillStyle = "#334155";
+    ctx.font = "10px sans-serif";
+    ctx.save();
+    ctx.translate(x + (barW-12)/2, H - 10);
+    ctx.rotate(-0.45);
+    ctx.textAlign = "right";
+    ctx.fillText(it.label, 0, 0);
+    ctx.restore();
+  });
+
+  // y labels (approx)
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("+", padL-8, padT+10);
+  ctx.fillText("-", padL-8, H-padB-4);
+  ctx.textAlign = "left";
+  ctx.fillText("Gap (Ideal - Atual)", padL, padT+10);
+}
+
+function desenharGraficoCompraLucro(linhas){
+  const canvas = document.getElementById("chartCompraLucro");
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  clearCanvas(ctx, W, H);
+
+  const pts = linhas.map(r => ({
+    x: toNumber(r.Compra),
+    y: toNumber(r.Lucro),
+    dept: String(r.Departamento||"")
+  }));
+
+  const padL = 60, padR = 18, padT = 14, padB = 34;
+  const minX = 0;
+  const maxX = Math.max(...pts.map(p=>p.x), 1);
+  const minY = Math.min(...pts.map(p=>p.y), 0);
+  const maxY = Math.max(...pts.map(p=>p.y), 1);
+
+  // axes
+  const x0 = padL, y0 = H - padB;
+  ctx.strokeStyle = "#e6e8ef";
+  ctx.beginPath();
+  ctx.moveTo(x0, padT);
+  ctx.lineTo(x0, y0);
+  ctx.lineTo(W-padR, y0);
+  ctx.stroke();
+
+  // zero line (lucro=0)
+  const yZero = (maxY-minY) ? (padT + (maxY-0)/(maxY-minY)*(y0-padT)) : y0;
+  ctx.strokeStyle = "#eef1f6";
+  ctx.beginPath();
+  ctx.moveTo(x0, yZero);
+  ctx.lineTo(W-padR, yZero);
+  ctx.stroke();
+
+  // points
+  pts.forEach(p=>{
+    const px = x0 + (p.x - minX)/(maxX - minX) * (W - padL - padR);
+    const py = padT + (maxY - p.y)/(maxY - minY || 1) * (y0 - padT);
+    ctx.fillStyle = p.y < 0 ? "#c62828" : "#0f172a";
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // labels
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("Compra (R$)", x0, padT+10);
+  ctx.fillText("Lucro (R$)", 6, padT+10);
+}
